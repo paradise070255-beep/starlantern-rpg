@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Keeper of the Star Lantern</title>
+<meta name="claude:search" content="별등불 수호자는 도트 그래픽의 턴제 판타지 RPG 게임입니다. 견습 기사 아렌이 마을, 숲, 수정 동굴을 탐험하며 몬스터와 싸우고, 동료 마법사와 함께 도둑맞은 별등불을 되찾습니다. 레벨업, 장비, 상점, 보스전, 세이브가 있는 고전 JRPG 스타일이며 키보드와 터치 패드로 플레이합니다. Keeper of the Star Lantern is a pixel-art turn-based fantasy RPG with English and Korean text.">
+<meta name="theme-color" content="#0b1a1d">
+</head>
+<body>
+  <header>
+    <h1><span class="lamp" aria-hidden="true"></span>Keeper of the Star Lantern</h1>
+    <button id="mute" type="button" aria-pressed="false">Sound on</button>
+  </header>
+  <main id="stage">
+    <div id="game"><p id="loading">Loading…</p></div>
+  </main>
+  <footer>
+    <span class="keys">Move <kbd>←↑↓→</kbd> · Confirm <kbd>Z</kbd> · Menu/Cancel <kbd>X</kbd> · Run <kbd>Shift</kbd> · Sound <kbd>M</kbd></span>
+  </footer>
+  <div id="pad" aria-hidden="true">
+    <div class="dpad" id="dpad">
+      <span class="u"></span><span class="l"></span><span class="r"></span><span class="d"></span><span class="c"></span>
+    </div>
+    <div class="ab">
+      <button type="button" data-a="cancel" class="b">B</button>
+      <button type="button" data-a="confirm" class="a">A</button>
+    </div>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

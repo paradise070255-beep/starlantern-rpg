@@ -1,0 +1,96 @@
+/*
+VOICE  밤의 모험담, 따뜻한 등불 한 점 — 고전 JRPG 카트리지처럼
+IDEA   게임기 화면 테두리(베젤) 안에 끼워진 하나의 작은 세계
+PICTURE 게임 캔버스 그 자체가 그림. 바깥은 별이 흩뿌려진 짙은 청록 밤하늘
+COLOUR 짙은 청록 #0b1a1d 바탕, 크림 #ead9ae 테두리, 등불 금색 #ffcf5a 강조 (밤 주제라 한 가지 팔레트)
+TYPE   Galmuri11 도트 글꼴, 4단계 크기
+LAYOUT 위: 얇은 제목줄 / 가운데: 캔버스(4:3) / 아래: 조작 안내, 터치 기기에선 십자 패드 + A/B
+*/
+@font-face { font-family: 'Galmuri11'; src: url('/fonts/Galmuri11.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Galmuri11 Bold'; src: url('/fonts/Galmuri11-Bold.woff2') format('woff2'); font-display: swap; }
+
+:root { color-scheme: dark; --bg: #0b1a1d; --ink: #f6efdc; --dim: #8fa29d; --cream: #ead9ae; --gold: #ffcf5a; --edge: #04100f; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  background:
+    radial-gradient(1px 1px at 12% 18%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 78% 9%, #cfe6ff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 64% 26%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 30% 72%, #cfe6ff 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 64%, #ffe9a8 50%, transparent 51%),
+    radial-gradient(1px 1px at 46% 88%, #cfe6ff 50%, transparent 51%),
+    radial-gradient(120% 80% at 50% 120%, #17383a 0%, var(--bg) 60%);
+  color: var(--ink);
+  font: 15px/1.5 'Galmuri11', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 2px; }
+h1 { margin: 0; font: 18px/1.2 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: var(--gold); display: flex; align-items: center; gap: 10px; letter-spacing: 0.02em; }
+.lamp { width: 12px; height: 16px; background: var(--gold); border: 2px solid #8a6a20; box-shadow: 0 0 14px 4px rgba(255, 207, 90, 0.45); border-radius: 2px; }
+#mute {
+  font: 13px 'Galmuri11', sans-serif; color: var(--ink); background: #132b2f; border: 2px solid var(--cream);
+  border-radius: 6px; padding: 6px 12px; min-height: 36px; cursor: pointer;
+}
+#mute[aria-pressed='true'] { color: var(--dim); border-color: var(--dim); }
+#mute:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#stage { flex: 1; min-height: 0; padding: 10px 12px; display: flex; }
+#game { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+#game canvas {
+  display: block; border-radius: 6px; touch-action: none; outline: none;
+  box-shadow: 0 0 0 3px var(--edge), 0 0 0 6px var(--cream), 0 0 0 9px var(--edge), 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 80px rgba(255, 207, 90, 0.08);
+}
+#loading { color: var(--dim); font-size: 15px; }
+footer { flex: none; text-align: center; color: var(--dim); font-size: 13px; padding: 4px 10px 10px; }
+kbd { font: inherit; color: var(--ink); background: #132b2f; border: 1px solid #2c4a4e; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+
+/* 터치 패드 */
+#pad { display: none; flex: none; justify-content: space-between; align-items: center; padding: 6px 22px calc(14px + env(safe-area-inset-bottom)); }
+.dpad { position: relative; width: 150px; height: 150px; touch-action: none; }
+.dpad span { position: absolute; background: #183236; border: 2px solid var(--cream); box-shadow: 0 3px 0 var(--edge); }
+.dpad .u, .dpad .d { left: 50px; width: 50px; height: 52px; }
+.dpad .l, .dpad .r { top: 50px; width: 52px; height: 50px; }
+.dpad .u { top: 0; border-radius: 10px 10px 0 0; border-bottom: 0; }
+.dpad .d { bottom: 0; border-radius: 0 0 10px 10px; border-top: 0; }
+.dpad .l { left: 0; border-radius: 10px 0 0 10px; border-right: 0; }
+.dpad .r { right: 0; border-radius: 0 10px 10px 0; border-left: 0; }
+.dpad .c { left: 50px; top: 50px; width: 50px; height: 50px; border: 0; box-shadow: none; }
+.dpad span.on { background: #2e5a5e; }
+.ab { display: flex; gap: 18px; align-items: flex-end; }
+.ab button {
+  width: 68px; height: 68px; border-radius: 50%; font: 22px 'Galmuri11 Bold', 'Galmuri11', sans-serif; color: var(--edge);
+  border: 3px solid var(--edge); box-shadow: 0 4px 0 var(--edge); touch-action: none;
+}
+.ab .a { background: var(--gold); transform: translateY(-18px); }
+.ab .b { background: var(--cream); }
+.ab button.on { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge); }
+.ab .a.on { transform: translateY(-16px); }
+
+@media (pointer: coarse) {
+  #pad { display: flex; }
+  footer { display: none; }
+}
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  header { display: none; }
+  #stage { padding: 8px 170px; }
+  #pad { position: fixed; inset: auto 0 0 0; padding: 0 14px 14px; pointer-events: none; }
+  #pad > * { pointer-events: auto; opacity: 0.8; }
+}
+@media (max-width: 420px) {
+  .dpad { transform: scale(0.88); transform-origin: left center; }
+  .ab button { width: 60px; height: 60px; }
+}
+
+/* CrazyGames 빌드: 포털이 제목과 전체화면 버튼을 제공하므로 캔버스가 창을 꽉 채운다 */
+.cg body { background: #05090a; }
+.cg header { position: fixed; top: 6px; right: 6px; padding: 0; z-index: 5; }
+.cg h1 { display: none; }
+.cg #mute { min-height: 28px; padding: 3px 9px; font-size: 12px; opacity: 0.75; }
+.cg #stage { padding: 0; }
+.cg #game canvas { border-radius: 0; box-shadow: none; }
+.cg footer { display: none; }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+  .cg #stage { padding: 0 170px; }
+}
