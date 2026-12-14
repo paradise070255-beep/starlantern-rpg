@@ -13,6 +13,8 @@ function detect(): Lang {
   } catch {
     /* 저장소 사용 불가 */
   }
+  // CrazyGames 판은 포털 규칙에 따라 항상 영어로 시작한다 (한국어는 타이틀의 Language에서)
+  if (document.documentElement.classList.contains('cg')) return 'en';
   const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
   return langs.some((l) => l?.toLowerCase().startsWith('ko')) ? 'ko' : 'en';
 }

@@ -3,7 +3,7 @@ import { Scene, W, H } from '../../engine/game';
 import { input, type Action, type InputHandler } from '../../engine/input';
 import { audio } from '../../engine/audio';
 import { tween, wait, Ease } from '../../engine/tween';
-import { drawFrame, panel, text, UI, type Sheet } from '../../engine/draw';
+import { drawFrame, panel, text, setFont, UI, type Sheet } from '../../engine/draw';
 import { randInt, weightedPick, josa } from '../../engine/util';
 import { MAPS, type MapDef, type EntityDef, type NpcDef, type ChestDef, type ObjDef } from '../data/maps';
 import { ENCOUNTERS } from '../data/monsters';
@@ -20,6 +20,7 @@ import { MenuScene, type WarpRequest } from './menu';
 import { ShopScene } from './shop';
 import { L } from '../../engine/i18n';
 import { platform } from '../../engine/platform';
+import { mainObjective } from '../data/quests';
 
 const TS = TILE * 2; // 화면상의 타일 크기(32)
 const DX: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -157,7 +158,8 @@ export class WorldScene extends Scene {
       }
     }
     this.placeFollowers();
-    this.encounterSteps = randInt(14, 30);
+    // 아직 한 번도 싸워 보지 않았다면 첫 전투를 일찍 만나게 한다
+    this.encounterSteps = G.d.battles === 0 ? randInt(4, 7) : randInt(14, 30);
     this.updateCamera(true);
     audio.play(this.map.music);
   }
@@ -468,7 +470,8 @@ export class WorldScene extends Scene {
   update(dt: number) {
     this.t += dt;
     G.d.time += dt;
-    this.hintT += dt;
+    // 조작 힌트는 플레이어가 직접 움직일 수 있을 때부터 센다
+    if (!this.busy) this.hintT += dt;
     this.waterT += dt;
     if (this.waterT > 0.55) {
       this.waterT = 0;
@@ -618,7 +621,9 @@ export class WorldScene extends Scene {
       this.encounterSteps--;
       if (this.encounterSteps <= 0) {
         this.encounterSteps = randInt(16, 32);
-        const group = weightedPick(ENCOUNTERS[table], (g) => g.w).group;
+        // 첫 전투는 가장 작은 무리로 (전투에 익숙해지도록)
+        const tbl = ENCOUNTERS[table];
+        const group = G.d.battles === 0 ? [...tbl].sort((a, b) => a.group.length - b.group.length)[0].group : weightedPick(tbl, (g) => g.w).group;
         this.runEvent(async () => {
           await this.battle(group);
         });
@@ -751,10 +756,14 @@ export class WorldScene extends Scene {
       ctx.restore();
     }
     // 첫 화면 조작 힌트
-    if (!this.busy && this.hintT < 9 && G.d.steps < 30 && this.map.id === 'village') {
-      const a = Math.min(1, (9 - this.hintT) / 1.5);
-      text(ctx, L('이동: 방향키 · 조사/대화: Z · 메뉴: X', 'Move: arrows · Talk/Examine: Z · Menu: X'), W / 2, H - 26, { size: 14, align: 'center', alpha: a, color: UI.text });
+    if (!this.busy && this.hintT < 12 && G.d.steps < 40 && this.map.id === 'village') {
+      const a = Math.min(1, (12 - this.hintT) / 1.5);
+      const touch = window.matchMedia?.('(pointer: coarse)').matches;
+      const hint = touch ? L('이동: 십자 패드 · 대화/조사: A · 메뉴: B', 'Move: D-pad · Talk/Examine: A · Menu: B') : L('이동: 방향키 · 조사/대화: Z · 메뉴: X', 'Move: arrows · Talk/Examine: Z · Menu: X');
+      text(ctx, hint, W / 2, H - 26, { size: 14, align: 'center', alpha: a, color: UI.text });
     }
+    // 지금 목표: 왼쪽 위 한 줄 + 갈 곳을 가리키는 화살표 (지역 이름 패널보다 위에 그린다)
+    if (!this.busy && !flag('umbraDown')) this.drawObjective(ctx, cx, cy);
     if (this.toastMsg.a > 0.01) {
       ctx.save();
       ctx.globalAlpha = this.toastMsg.a;
@@ -779,6 +788,65 @@ export class WorldScene extends Scene {
       ctx.fillRect(0, 0, W, H);
     }
     this.dialog.render(ctx, this.t);
+  }
+
+  private drawObjective(ctx: CanvasRenderingContext2D, cx: number, cy: number) {
+    const ob = mainObjective();
+    const pulse = 0.5 + 0.5 * Math.sin(this.t * 4);
+    // 왼쪽 위 목표 (지역 이름이 뜨는 동안은 비켜 준다)
+    if (this.banner.a < 0.05) {
+      const label = '▶ ' + ob.short;
+      setFont(ctx, 14);
+      const w = Math.ceil(ctx.measureText(label).width) + 20;
+      ctx.fillStyle = 'rgba(6,14,16,0.72)';
+      ctx.fillRect(8, 8, w, 26);
+      ctx.fillStyle = 'rgba(255,207,90,0.55)';
+      ctx.fillRect(8, 8, 2, 26);
+      text(ctx, label, 18, 13, { size: 14, color: UI.gold });
+    }
+    const mk = ob.marks[this.map.id];
+    if (!mk) return;
+    const x = mk[0] * TS + TS / 2 - cx;
+    const y = mk[1] * TS - cy;
+    const m = 26;
+    const inView = x > m && x < W - m && y > m + 30 && y < H - m;
+    ctx.save();
+    ctx.lineJoin = 'round';
+    if (inView) {
+      // 목표 위에서 통통 튀는 아래 화살표
+      const by = y - 6 - Math.abs(Math.sin(this.t * 3.2)) * 10;
+      this.arrow(ctx, x, by, Math.PI / 2, 0.8 + 0.2 * pulse);
+    } else {
+      // 화면 가장자리에서 목표 쪽을 가리키는 화살표
+      const ox = W / 2;
+      const oy = H / 2;
+      const dx = x - ox;
+      const dy = y - oy;
+      // 위쪽은 목표 글자 줄(높이 34)을 피한다
+      const k = Math.min((W / 2 - m) / Math.max(1, Math.abs(dx)), (dy < 0 ? H / 2 - 56 : H / 2 - m) / Math.max(1, Math.abs(dy)));
+      this.arrow(ctx, ox + dx * k, oy + dy * k, Math.atan2(dy, dx), 0.55 + 0.45 * pulse);
+    }
+    ctx.restore();
+  }
+
+  /** 끝이 (x, y)를 향하는 금색 화살표 */
+  private arrow(ctx: CanvasRenderingContext2D, x: number, y: number, ang: number, alpha: number) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-22, -15);
+    ctx.lineTo(-15, 0);
+    ctx.lineTo(-22, 15);
+    ctx.closePath();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#2a1a08';
+    ctx.stroke();
+    ctx.fillStyle = '#ffcf5a';
+    ctx.fill();
+    ctx.restore();
   }
 
   /** 체력 비율 (이벤트용) */

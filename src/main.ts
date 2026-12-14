@@ -103,6 +103,8 @@ function localizePage() {
   document.title = name;
   const h1 = document.querySelector('header h1');
   if (h1?.lastChild) h1.lastChild.textContent = name;
+  const rotate = document.getElementById('rotate');
+  if (rotate) rotate.textContent = L('휴대폰을 가로로 돌리면 화면이 더 커져요', 'Turn your phone sideways for a bigger screen');
   const loading = document.getElementById('loading');
   if (loading) loading.textContent = L('불러오는 중…', 'Loading…');
   const keys = document.querySelector('footer .keys');

@@ -149,28 +149,22 @@ export const SCRIPTS: Record<string, Script> = {
   async opening(w) {
     const elder = w.npc('elder');
     w.dialog.top = true;
-    await w.say(L('어젯밤, 새벽마을을 지켜 오던 「별등불」이 감쪽같이 사라졌다.', 'Last night, the Star Lantern that had always protected Dawnvale vanished without a trace.'));
-    await w.say(L('별등불의 빛이 꺼지자, 마을 밖에는 사나운 몬스터들이 들끓기 시작했다.', 'With its light gone, fierce monsters began to swarm outside the village.'));
+    await w.say(L('어젯밤, 새벽마을을 지켜 오던 「별등불」이 사라졌다. 그날부터 마을 밖에 몬스터가 들끓기 시작했다.', 'Last night, the Star Lantern that protected Dawnvale vanished. Since then, monsters have been swarming outside the village.'));
     w.dialog.top = false;
     w.dialog.close();
-    await tween(w.curtain, { a: 0 }, 1200);
+    await tween(w.curtain, { a: 0 }, 1000);
     w.showBanner();
-    await wait(400);
+    await wait(300);
     if (elder) elder.dir = 'right';
-    await w.say(L('아렌, 와 주었구나. 보다시피 제단이 텅 비어 버렸단다.', 'Aren, you came. As you can see, the altar stands empty.'), L('촌장', 'Elder'));
-    await w.say(L('어젯밤 검은 로브를 쓴 자가 등불을 들고 동쪽 숲으로 사라지는 걸 경비병 로이가 보았다네.', 'Last night, Roy the guard saw someone in a black robe carry the lantern off into the eastern woods.'), L('촌장', 'Elder'));
-    await w.say(L('별등불이 없으면 이 마을도 오래 버티지 못할 게야. 견습 수호기사인 너에게 이런 짐을 지우는 게 미안하구나.', 'Without the Star Lantern, this village won\'t last long. I\'m sorry to lay such a burden on a mere squire.'), L('촌장', 'Elder'));
-    await w.say(L('걱정 마세요, 촌장님. 제가 반드시 별등불을 되찾아 오겠습니다!', 'Don\'t worry, Elder. I swear I\'ll bring the Star Lantern back!'), ARE);
-    await w.say(L('고맙다. 이건 내가 모아 둔 여비란다. 받아 두거라.', 'Thank you. Here\'s some money I set aside for the journey. Take it.'), L('촌장', 'Elder'));
+    await w.say(L('아렌, 왔구나. 검은 로브를 쓴 자가 별등불을 들고 동쪽 숲으로 달아났다네.', 'Aren, you came. A figure in a black robe ran off into the eastern woods with the Star Lantern.'), L('촌장', 'Elder'));
+    await w.say(L('걱정 마세요, 촌장님. 제가 꼭 되찾아 오겠습니다!', "Don't worry, Elder. I'll bring it back!"), ARE);
+    await w.say(L('고맙다. 여비로 60 골드를 주마. 부디 조심하거라!', 'Thank you. Take these 60 gold for the road. Be careful!'), L('촌장', 'Elder'));
     audio.sfx('coin');
     G.d.gold += 60;
-    await w.say(L('60 골드를 받았다!', 'Received 60 gold!'));
-    await w.say(L('마을 사람들도 저마다 걱정거리가 있는 모양이더구나. 도와주면 분명 보답할 게다.', 'The villagers each seem to have their own troubles. Help them, and I\'m sure they\'ll repay you.'), L('촌장', 'Elder'));
-    w.dialog.top = true;
-    await w.say(L('(도움말) X 키(터치: B 버튼)로 메뉴를 열면 장비·퀘스트·기록을 볼 수 있습니다. Shift 키를 누른 채 걸으면 달립니다.', '(Tip) Press X (touch: B) to open the menu for equipment, quests and saving. Hold Shift while walking to run.'));
-    w.dialog.top = false;
+    w.dialog.close();
     setFlag('opening');
     await w.chapterCard(L('제1장', 'Chapter 1'), L('사라진 별등불', 'The Vanished Lantern'));
+    w.toast(L('60 골드를 받았다!', 'Received 60 gold!'));
   },
 
   async elder(w) {
