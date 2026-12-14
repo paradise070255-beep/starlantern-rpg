@@ -357,13 +357,33 @@ export const SCRIPTS: Record<string, Script> = {
     const sera = w.npc('sera_forest');
     const treant = w.npc('treant');
     w.player.dir = 'up';
-    if (sera) sera.dir = 'down';
-    await w.say(L('거기 누구 있어요?! 도와주세요! 이 나무가 갑자기 살아 움직이기 시작했어요!', 'Is someone there?! Help! This tree suddenly came to life!'), SERA);
-    audio.sfx('dark');
-    w.game.shake(4, 400);
-    await w.say(L('크으으... 어둠이... 속삭인다... 숲에 들어온 자를... 몰아내라...', 'Grrrr... the darkness... whispers... drive out... all who enter the woods...'), L('고목 수호자', 'Treant Guardian'));
-    await w.say(L('숲의 수호자가 어둠에 홀린 거예요! 저 보라색 얼룩... 그림자 마법의 흔적이에요!', 'The forest\'s guardian has been possessed by darkness! That purple stain... it\'s the mark of shadow magic!'), SERA);
-    await w.say(L('물러서 있어요! 제가 상대하겠습니다!', 'Stand back! I\'ll handle this!'), ARE);
+    if (!flag('seraJoined')) {
+      if (sera) sera.dir = 'down';
+      await w.say(L('거기 누구 있어요?! 도와주세요! 이 나무가 갑자기 살아 움직이기 시작했어요!', 'Is someone there?! Help! This tree suddenly came to life!'), SERA);
+      audio.sfx('dark');
+      w.game.shake(4, 400);
+      await w.say(L('크으으... 어둠이... 속삭인다... 숲에 들어온 자를... 몰아내라...', 'Grrrr... the darkness... whispers... drive out... all who enter the woods...'), L('고목 수호자', 'Treant Guardian'));
+      await w.say(L('물러서 있어요! 제가 상대하겠습니다!', 'Stand back! I\'ll handle this!'), ARE);
+      await w.say(L('혼자서는 무리예요! 저도 같이 싸울게요. 나무는 불에 약해요. 제 불꽃 마법에 맡겨요!', 'You can\'t take it alone! I\'ll fight with you. Trees are weak to fire, so leave it to my Fire spell!'), SERA);
+      if (sera) {
+        await w.walk(sera, ['left'], 160);
+        w.removeActor('sera_forest');
+      }
+      setFlag('seraJoined');
+      w.join('sera');
+      audio.sfx('levelup');
+      await w.say(L('세라가 동료가 되었다!', 'Sera joined the party!'));
+      w.dialog.top = true;
+      await w.say(L('(도움말) 세라의 차례에 「기술」 → 「불꽃」을 고르세요.\n고목은 불에 약해서 큰 피해를 줍니다.', '(Tip) On Sera\'s turn, choose Skills → Fire.\nThe treant is weak to fire, so it takes big damage.'));
+      await w.say(L('(도움말) HP가 줄어들면 세라의 「치유」로 회복하세요.\n「자동」을 고르면 약점 공격과 회복을 알아서 해 줍니다.', '(Tip) When HP runs low, use Sera\'s Heal.\nChoose Auto and your party will hit weaknesses and heal on its own.'));
+      w.dialog.top = false;
+    } else {
+      // 졌다가 다시 왔을 때
+      audio.sfx('dark');
+      w.game.shake(4, 400);
+      await w.say(L('크으으... 또... 왔느냐...', 'Grrrr... you... again...'), L('고목 수호자', 'Treant Guardian'));
+      await w.say(L('이번엔 꼭 이겨요! 제 「불꽃」이랑 「치유」를 잊지 말아요!', 'This time we win! Don\'t forget my Fire and Heal!'), SERA);
+    }
     const r = await w.battle(['treant'], { boss: true });
     if (r !== 'win') return;
     setFlag('treantDown');
@@ -375,19 +395,11 @@ export const SCRIPTS: Record<string, Script> = {
     }
     await w.say(L('...빛이... 보이는구나... 고맙다, 젊은 기사여...', '...I see... the light... Thank you, young knight...'), L('고목 수호자', 'Treant Guardian'));
     await w.say(L('검은 로브의 마법사가... 별의 빛을 들고... 북쪽 동굴로 들어갔다... 그자의 그림자에... 더 깊은 어둠이... 붙어 있었다...', 'A mage in a black robe... carrying the light of the stars... went into the northern cave... and clinging to their shadow... was a deeper darkness...'), L('고목 수호자', 'Treant Guardian'));
-    if (sera) {
-      sera.dir = 'down';
-      await w.say(L('휴우... 살았다! 정말 고마워요. 저는 세라, 숲 너머 별빛 마법 학교의 견습 마법사예요.', 'Phew... I\'m alive! Thank you so much. I\'m Sera, an apprentice at the Starlight Academy of Magic beyond the woods.'), SERA);
-      await w.say(L('별등불을 쫓고 있다고요? 그 마법사는 녹스... 우리 학교 최고의 천재였는데, 금지된 그림자 마법에 손을 대서 쫓겨났어요.', 'You\'re after the Star Lantern? That mage is Nox... the greatest genius our academy ever had, until Nox was expelled for dabbling in forbidden shadow magic.'), SERA);
-      await w.say(L('저도 녹스를 막으러 왔어요. 치유 마법이랑 불꽃 마법이라면 자신 있어요. 같이 가요!', 'I came to stop Nox too. I\'m good with healing and fire magic. Let\'s go together!'), SERA);
-      await w.walk(sera, ['left'], 200);
-      w.removeActor('sera_forest');
-    }
-    w.join('sera');
-    audio.sfx('levelup');
-    await w.say(L('세라가 동료가 되었다!', 'Sera joined the party!'));
+    await w.say(L('휴우... 해냈다! 정말 고마워요. 저는 세라, 숲 너머 별빛 마법 학교의 견습 마법사예요.', 'Phew... we did it! Thank you so much. I\'m Sera, an apprentice at the Starlight Academy of Magic beyond the woods.'), SERA);
+    await w.say(L('별등불을 쫓고 있다고요? 그 마법사는 녹스... 우리 학교 최고의 천재였는데, 금지된 그림자 마법에 손을 대서 쫓겨났어요.', 'You\'re after the Star Lantern? That mage is Nox... the greatest genius our academy ever had, until Nox was expelled for dabbling in forbidden shadow magic.'), SERA);
+    await w.say(L('저도 녹스를 막으러 왔어요. 앞으로도 같이 가요!', 'I came to stop Nox too. Let\'s keep going together!'), SERA);
     w.dialog.top = true;
-    await w.say(L('(도움말) 세라는 「치유」로 HP를 회복하고 「불꽃」으로 적을 공격할 수 있습니다. 북쪽 절벽의 동굴로 가는 길이 열렸습니다. 마을 사람들의 새 부탁도 들어 보세요.', '(Tip) Sera can restore HP with Heal and attack with Fire. The path to the cave in the northern cliffs is now open. The villagers have new requests, too.'));
+    await w.say(L('(도움말) 북쪽 절벽의 동굴로 가는 길이 열렸습니다. 마을 사람들의 새 부탁도 들어 보세요.', '(Tip) The path to the cave in the northern cliffs is now open. The villagers have new requests, too.'));
     w.dialog.top = false;
     await w.chapterCard(L('제2장', 'Chapter 2'), L('수정 동굴의 광부', 'The Miner of Crystal Cave'));
   },

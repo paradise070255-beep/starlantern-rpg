@@ -127,6 +127,8 @@ export function mainObjective(): Objective {
   const ch2 = L('제2장 · 수정 동굴의 광부', 'Chapter 2 · The Miner of Crystal Cave');
   const ch3 = L('제3장 · 안개 속의 호수', 'Chapter 3 · The Lake in the Mist');
   const ch4 = L('제4장 · 별의 신전', 'Chapter 4 · The Star Temple');
+  if (!flag('treantDown') && flag('seraJoined'))
+    return { chapter: ch1, goal: L('세라와 힘을 합쳐 어둠에 홀린 고목 수호자를 쓰러뜨리자. 고목은 불에 약하다.', 'Team up with Sera and defeat the possessed Elder Treant. It is weak to fire.'), short: L('세라와 함께 고목을 쓰러뜨리자', 'Defeat the Elder Treant with Sera'), marks: { village: [31, 11.5], forest: [19.5, 4] } };
   if (!flag('treantDown'))
     return { chapter: ch1, goal: L('동쪽 「속삭이는 숲」으로 가서 검은 로브의 마법사를 쫓자.', 'Head east into the Whispering Woods and chase the mage in the black robe.'), short: L('동쪽 속삭이는 숲으로 가자', 'Go east to the Whispering Woods'), marks: { village: [31, 11.5], forest: [19.5, 4] } };
   if (!flag('golemDown'))

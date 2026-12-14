@@ -286,7 +286,8 @@ export const MAPS: Record<string, MapDef> = {
     rows: FOREST,
     music: 'forest',
     battleBg: 'forest',
-    encounter: (_x, y) => (y < 13 ? 'forestDeep' : y < 24 ? 'forestMid' : 'forest'),
+    // 고목을 쓰러뜨리기 전(아렌 혼자)에는 깊은 숲에도 중간 숲 몬스터만 나온다
+    encounter: (_x, y) => (y < 13 && flag('treantDown') ? 'forestDeep' : y < 24 ? 'forestMid' : 'forest'),
     entities: [
       { kind: 'warp', x: 0, y: 29, h: 2, to: 'village', tx: 30, ty: 11, dir: 'left' },
       { kind: 'warp', x: 19, y: 2, w: 2, to: 'cave', tx: 18, ty: 28, dir: 'up' },
@@ -297,7 +298,7 @@ export const MAPS: Record<string, MapDef> = {
       { kind: 'chest', id: 'f_chest4', x: 34, y: 8, item: 'feather', n: 1 },
       { kind: 'obj', id: 'cat', x: 7, y: 3, sprite: 'cat', cond: () => !flag('catFound') },
       { kind: 'obj', id: 'treant', x: 19, y: 4, w: 2, h: 2, sprite: 'treant', cond: () => !flag('treantDown') },
-      { kind: 'npc', id: 'sera_forest', name: L('세라', 'Sera'), x: 21, y: 7, look: 'sera', dir: 'left', cond: () => !flag('treantDown') },
+      { kind: 'npc', id: 'sera_forest', name: L('세라', 'Sera'), x: 21, y: 7, look: 'sera', dir: 'left', cond: () => !flag('treantDown') && !flag('seraJoined') },
       { kind: 'trigger', id: 'treantEvent', x: 17, y: 8, w: 7, h: 5, cond: () => !flag('treantDown') },
       { kind: 'obj', id: 'mush1', x: 2, y: 12, sprite: 'sparkle', cond: () => quest('q_herbs') && !flag('mush1') },
       { kind: 'obj', id: 'mush2', x: 35, y: 15, sprite: 'sparkle', cond: () => quest('q_herbs') && !flag('mush2') },

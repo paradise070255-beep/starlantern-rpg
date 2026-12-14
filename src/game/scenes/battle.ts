@@ -698,8 +698,8 @@ export class BattleScene extends Scene {
       }
       if (r === 'auto') {
         for (let k = i; k < awake.length; k++) {
-          const t = this.weakestEnemy();
-          if (t) chosen.push({ kind: 'attack', actor: awake[k], target: t });
+          const a = this.autoAct(awake[k]);
+          if (a) chosen.push(a);
         }
         break;
       }
@@ -712,6 +712,21 @@ export class BattleScene extends Scene {
     for (const c of chosen) if (c) acts.push(c);
     for (const s of sleepers) acts.push({ kind: 'sleep', actor: s });
     return acts;
+  }
+
+  /** 자동: HP가 위험한 동료가 있으면 치유, 적의 약점 속성 기술이 있으면 그 기술, 아니면 일반 공격 */
+  private autoAct(f: Fighter): Act | null {
+    const t = this.weakestEnemy();
+    if (!t) return null;
+    if (f.m) {
+      const usable = skillsOf(f.m).map((id) => SKILLS[id]).filter((s) => s && s.mp <= f.mp);
+      const heal = usable.find((s) => s.kind === 'heal' && s.target === 'ally');
+      const low = this.party.filter((p) => alive(p) && p.hp < p.maxHp * 0.4).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+      if (heal && low) return { kind: 'skill', actor: f, skill: heal, target: low };
+      const weak = usable.find((s) => s.target === 'enemy' && s.element && t.mon?.weak?.includes(s.element));
+      if (weak) return { kind: 'skill', actor: f, skill: weak, target: t };
+    }
+    return { kind: 'attack', actor: f, target: t };
   }
 
   private weakestEnemy() {

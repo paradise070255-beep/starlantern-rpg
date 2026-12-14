@@ -65,7 +65,7 @@ export const MONSTERS: Record<string, MonsterDef> = {
     actions: [atk(3, 'bite'), { w: 1, name: L('물어뜯기', 'Maul'), kind: 'phys', power: 1.3, target: 'one', fx: 'bite' }],
   }),
   treant: M({
-    id: 'treant', name: L('고목 수호자', 'Elder Treant'), hp: 240, atk: 21, def: 8, mag: 10, spd: 5, exp: 80, gold: 120, weak: ['fire'], scale: 3, boss: true,
+    id: 'treant', name: L('고목 수호자', 'Elder Treant'), hp: 220, atk: 18, def: 8, mag: 10, spd: 5, exp: 80, gold: 120, weak: ['fire'], scale: 3, boss: true,
     actions: [
       atk(3, 'smash'),
       { w: 2, name: L('뿌리 조이기', 'Root Bind'), kind: 'phys', power: 1.55, target: 'one', fx: 'smash' },
