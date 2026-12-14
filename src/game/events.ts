@@ -384,7 +384,14 @@ export const SCRIPTS: Record<string, Script> = {
       await w.say(L('크으으... 또... 왔느냐...', 'Grrrr... you... again...'), L('고목 수호자', 'Treant Guardian'));
       await w.say(L('이번엔 꼭 이겨요! 제 「불꽃」이랑 「치유」를 잊지 말아요!', 'This time we win! Don\'t forget my Fire and Heal!'), SERA);
     }
-    const r = await w.battle(['treant'], { boss: true });
+    const r = await w.battle(['treant'], { boss: true, canFlee: true, fleeChance: 0.5 });
+    if (r === 'flee') {
+      // 고목이 닿지 않는 곳(다리 건너편)으로 물러난다
+      await w.game.fadeTo(1, 200);
+      w.loadMap('forest', 28, 12, 'right');
+      await w.game.fadeTo(0, 300);
+      return;
+    }
     if (r !== 'win') return;
     setFlag('treantDown');
     w.busy = true;
@@ -398,8 +405,13 @@ export const SCRIPTS: Record<string, Script> = {
     await w.say(L('휴우... 해냈다! 정말 고마워요. 저는 세라, 숲 너머 별빛 마법 학교의 견습 마법사예요.', 'Phew... we did it! Thank you so much. I\'m Sera, an apprentice at the Starlight Academy of Magic beyond the woods.'), SERA);
     await w.say(L('별등불을 쫓고 있다고요? 그 마법사는 녹스... 우리 학교 최고의 천재였는데, 금지된 그림자 마법에 손을 대서 쫓겨났어요.', 'You\'re after the Star Lantern? That mage is Nox... the greatest genius our academy ever had, until Nox was expelled for dabbling in forbidden shadow magic.'), SERA);
     await w.say(L('저도 녹스를 막으러 왔어요. 앞으로도 같이 가요!', 'I came to stop Nox too. Let\'s keep going together!'), SERA);
+    // 튜토리얼 마무리: 장비·회복약·메뉴를 알려 주고, 이후로는 화살표 없이 자유롭게
+    const menuKey = window.matchMedia?.('(pointer: coarse)').matches ? 'B' : 'X';
     w.dialog.top = true;
-    await w.say(L('(도움말) 북쪽 절벽의 동굴로 가는 길이 열렸습니다. 마을 사람들의 새 부탁도 들어 보세요.', '(Tip) The path to the cave in the northern cliffs is now open. The villagers have new requests, too.'));
+    await w.say(L('(도움말) 마을 대장간에서 더 좋은 무기와 방어구를 살 수 있어요.\n산 장비는 메뉴의 「장비」에서 바꿔 낄 수 있습니다.', '(Tip) You can buy better weapons and armor at the village smithy.\nEquip what you buy from the menu under Equip.'));
+    await w.say(L('(도움말) 보리 할머니의 잡화점에서 약초와 회복 물약을 넉넉히 사 두세요.\n전투 중에는 「아이템」으로 쓸 수 있습니다.', '(Tip) Stock up on herbs and potions at Granny Bori\'s General Store.\nUse them in battle with Items.'));
+    await w.say(L(`(도움말) ${menuKey} 버튼으로 메뉴를 엽니다. 아이템·기술·장비·상태를 확인하고,\n「퀘스트」에서 지금 목표를, 「기록」에서 저장을 할 수 있어요.`, `(Tip) Press ${menuKey} to open the menu: Items, Skills, Equip and Status.\nQuests shows your current goal, and Save saves your game.`));
+    await w.say(L('(도움말) 튜토리얼은 여기까지! 이제부터는 화살표 없이 자유롭게 모험하세요.\n어디로 갈지 모르겠으면 메뉴의 「퀘스트」를 보세요.', '(Tip) That\'s the end of the tutorial! Explore freely from here.\nNot sure where to go? Check Quests in the menu.'));
     w.dialog.top = false;
     await w.chapterCard(L('제2장', 'Chapter 2'), L('수정 동굴의 광부', 'The Miner of Crystal Cave'));
   },

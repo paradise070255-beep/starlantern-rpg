@@ -435,7 +435,7 @@ export class WorldScene extends Scene {
     }
     await this.game.fadeTo(1, 260);
     const result = await new Promise<BattleResult>((res) => {
-      this.game.push(new BattleScene({ enemies: group, bg: opts.bg ?? this.map.battleBg, boss, canFlee: opts.canFlee ?? !boss, music: opts.music ?? (boss ? 'boss' : 'battle') }, res));
+      this.game.push(new BattleScene({ enemies: group, bg: opts.bg ?? this.map.battleBg, boss, canFlee: opts.canFlee ?? !boss, fleeChance: opts.fleeChance, music: opts.music ?? (boss ? 'boss' : 'battle') }, res));
     });
     if (result === 'lose') {
       await this.defeat();
@@ -763,7 +763,8 @@ export class WorldScene extends Scene {
       text(ctx, hint, W / 2, H - 26, { size: 14, align: 'center', alpha: a, color: UI.text });
     }
     // 지금 목표: 왼쪽 위 한 줄 + 갈 곳을 가리키는 화살표 (지역 이름 패널보다 위에 그린다)
-    if (!this.busy && !flag('umbraDown')) this.drawObjective(ctx, cx, cy);
+    // 목표 표시와 화살표는 튜토리얼(고목 수호자까지)에서만. 그 뒤로는 메뉴의 「퀘스트」에서 확인
+    if (!this.busy && !flag('treantDown')) this.drawObjective(ctx, cx, cy);
     if (this.toastMsg.a > 0.01) {
       ctx.save();
       ctx.globalAlpha = this.toastMsg.a;

@@ -19,6 +19,8 @@ export interface BattleOpts {
   bg: string;
   boss: boolean;
   canFlee: boolean;
+  /** 도망 성공 확률을 고정할 때 (예: 고목 0.5) */
+  fleeChance?: number;
   music: string;
 }
 
@@ -918,7 +920,7 @@ export class BattleScene extends Scene {
   private async tryFlee() {
     const ps = this.party.filter(alive).reduce((s, p) => s + p.spd, 0) / Math.max(1, this.party.filter(alive).length);
     const es = this.enemies.filter(alive).reduce((s, e) => s + e.spd, 0) / Math.max(1, this.enemies.filter(alive).length);
-    const chance = Math.max(0.3, Math.min(0.92, 0.55 + (ps - es) * 0.03));
+    const chance = this.o.fleeChance ?? Math.max(0.3, Math.min(0.92, 0.55 + (ps - es) * 0.03));
     await this.msg(L(`${this.party[0].name} 일행은 도망쳤다!`, `${this.party[0].name} and party try to flee!`), 500);
     if (Math.random() < chance) {
       audio.sfx('run');
