@@ -434,7 +434,7 @@ export const MAPS: Record<string, MapDef> = {
       { kind: 'warp', x: 3, y: 22, to: 'temple', tx: 17, ty: 3, dir: 'down' },
       { kind: 'trigger', id: 'depthsVoice', x: 4, y: 20, w: 4, h: 4, cond: () => !flag('depthsVoice') },
       { kind: 'obj', id: 'spring_depths', x: 4, y: 9, sprite: 'spring' },
-      { kind: 'sign', id: 'sign_depths', x: 6, y: 8, text: L('(벽에 희미한 글씨가 새겨져 있다)\n"이 너머, 별을 삼킨 자가 기다린다. 샘에서 기운을 되찾고, 기록을 남겨 두어라."', '(Faint words are carved into the wall)\n"Beyond here waits the one who swallowed the stars. Recover at the spring, and leave a record."') },
+      { kind: 'sign', id: 'sign_depths', x: 6, y: 8, text: L('(벽에 희미한 글씨가 새겨져 있다)\n"이 너머, 별을 삼킨 자가 기다린다. 샘에서 기운을 되찾고 나아가라."', '(Faint words are carved into the wall)\n"Beyond here waits the one who swallowed the stars. Recover at the spring before you go on."') },
       { kind: 'chest', id: 'd_chest1', x: 26, y: 9, item: 'star_blade', n: 1 },
       { kind: 'chest', id: 'd_chest2', x: 2, y: 20, item: 'stardew', n: 1 },
       { kind: 'chest', id: 'd_chest3', x: 24, y: 13, item: 'star_robe', n: 1 },

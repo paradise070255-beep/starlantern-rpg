@@ -10,7 +10,7 @@ import { ENCOUNTERS } from '../data/monsters';
 import { ITEMS } from '../data/items';
 import { renderMap, SOLID, ENCOUNTER_TILES, TILE, BOG_TILE } from '../tiles';
 import { ART } from '../assets';
-import { G, type Dir, addItem, setFlag, flag, fullRestore, addMember, stats, equipFx, memberName } from '../state';
+import { G, type Dir, addItem, setFlag, flag, fullRestore, addMember, stats, equipFx, memberName, saveGame } from '../state';
 import type { MemberId } from '../data/party';
 import { MONSTERS } from '../data/monsters';
 import { DialogBox } from '../ui/dialog';
@@ -112,8 +112,33 @@ export class WorldScene extends Scene {
     this.handler = { onPress: (a) => this.onPress(a) };
   }
 
+  // ───────── 자동 저장 ─────────
+  // 플레이어가 자유롭게 움직일 수 있을 때(이벤트·전투·메뉴 밖)만, 바뀐 게 있으면 저장한다.
+  // 걸음마다 위치가 바뀌므로 창을 닫았다 다시 열면 마지막으로 서 있던 칸에서 이어진다.
+  private saveT = 0;
+  private lastSnap = '';
+  private onHide = () => {
+    if (document.visibilityState === 'hidden') this.autosave(true);
+  };
+  private onPageHide = () => this.autosave(true);
+  autosave(force = false) {
+    if (this.busy || this.game.top !== this) return;
+    // 걷는 중에는 좌표가 이미 도착할 칸이다. 평소엔 다 걸을 때까지 기다리고,
+    // 창을 닫는 순간(force)이라면 방금 떠난 칸(이벤트·워프가 이미 처리된 칸)으로 저장한다
+    if (this.player.moving && !force) return;
+    G.d.map = this.map.id;
+    G.d.x = this.player.moving ? this.fromX : this.player.x;
+    G.d.y = this.player.moving ? this.fromY : this.player.y;
+    G.d.dir = this.player.dir;
+    const snap = JSON.stringify({ ...G.d, time: 0, savedAt: 0 });
+    if (!force && snap === this.lastSnap) return;
+    if (saveGame()) this.lastSnap = snap;
+  }
+
   enter() {
     input.push(this.handler);
+    document.addEventListener('visibilitychange', this.onHide);
+    window.addEventListener('pagehide', this.onPageHide);
     this.loadMap(this.start.map, this.start.x, this.start.y, this.start.dir);
     if (this.start.opening) {
       this.game.fade.a = 0;
@@ -130,6 +155,8 @@ export class WorldScene extends Scene {
 
   exit() {
     input.remove(this.handler);
+    document.removeEventListener('visibilitychange', this.onHide);
+    window.removeEventListener('pagehide', this.onPageHide);
   }
 
   // ───────── 맵 ─────────
@@ -470,6 +497,11 @@ export class WorldScene extends Scene {
   update(dt: number) {
     this.t += dt;
     G.d.time += dt;
+    this.saveT += dt;
+    if (this.saveT >= 0.5) {
+      this.saveT = 0;
+      this.autosave();
+    }
     // 조작 힌트는 플레이어가 직접 움직일 수 있을 때부터 센다
     if (!this.busy) this.hintT += dt;
     this.waterT += dt;

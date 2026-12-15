@@ -39,10 +39,12 @@ export class TitleScene extends Scene {
           { label: L('조작 방법', 'Controls') },
           { label: L('언어', 'Language'), right: LANG === 'ko' ? '한국어 ▸ English' : 'English ▸ 한국어' },
         ],
-        { x: W / 2 - 170, y: 280, w: 340, itemH: 32, size: 18, cancelable: false, start: save ? 1 : 0 },
+        { x: W / 2 - 205, y: 280, w: 410, itemH: 32, size: 18, cancelable: false, start: save ? 1 : 0 },
       );
       const c = await this.menu.choose();
       if (c === 0) {
+        // 자동 저장이라 새로 시작하면 기존 기록을 덮어쓴다: 한 번 묻는다
+        if (save && !(await this.confirmNew())) continue;
         G.d = newGameData();
         await this.go({ map: 'village', x: 16, y: 5, dir: 'up', opening: true });
         return;
@@ -59,6 +61,14 @@ export class TitleScene extends Scene {
         return;
       }
     }
+  }
+
+  private async confirmNew() {
+    this.menu = new Menu([{ label: L('지우고 새로 시작', 'Erase and start over') }, { label: L('그만둔다', 'Cancel') }], {
+      x: W / 2 - 220, y: 280, w: 440, itemH: 32, size: 18, start: 1,
+      title: L('저장된 모험이 지워져요. 새로 시작할까요?', 'Your saved adventure will be erased. Start over?'),
+    });
+    return (await this.menu.choose()) === 0;
   }
 
   private async go(start: ConstructorParameters<typeof WorldScene>[0]) {
@@ -150,9 +160,9 @@ export class TitleScene extends Scene {
         [L('결정 · 대화 · 조사', 'Confirm / Talk'), L('Z / Space / Enter  (터치: A)', 'Z / Space / Enter  (Touch: A)')],
         [L('취소 · 메뉴', 'Cancel / Menu'), L('X / Esc  (터치: B)', 'X / Esc  (Touch: B)')],
         [L('소리 켜기/끄기', 'Sound on/off'), 'M'],
-        [L('전투', 'Battle'), L('「자동」은 남은 동료가 약한 적을 공격', '"Auto": all hit the weakest foe')],
+        [L('전투', 'Battle'), L('「자동」은 회복과 약점 공격을 알아서', '"Auto": heals and hits weaknesses for you')],
         [L('의뢰', 'Quests'), L('메뉴의 「퀘스트」에서 목표와 진행 확인', 'Goals and progress under "Quests"')],
-        [L('기록', 'Saving'), L('메뉴의 「기록」 또는 여관·샘에서', '"Save" in the menu, inns or springs')],
+        [L('기록', 'Saving'), L('자동 저장 (끈 자리에서 이어하기)', 'Automatic (resume where you left off)')],
       ];
       rows.forEach(([k, v], i) => {
         text(ctx, k, 100, 100 + i * 33, { size: 15, color: UI.gold });

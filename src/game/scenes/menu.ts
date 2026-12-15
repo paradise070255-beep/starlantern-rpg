@@ -1,4 +1,4 @@
-// 필드 메뉴: 아이템 / 기술 / 장비 / 상태 / 퀘스트 / 기록
+// 필드 메뉴: 아이템 / 기술 / 장비 / 상태 / 퀘스트 (저장은 자동)
 import { Scene, W, H } from '../../engine/game';
 import { audio } from '../../engine/audio';
 import { input, type InputHandler } from '../../engine/input';
@@ -9,7 +9,7 @@ import { ITEMS, type EquipSlot } from '../data/items';
 import { SKILLS, ELEMENT_NAME } from '../data/skills';
 import { HEROES } from '../data/party';
 import { QUESTS, mainObjective, type QuestDef } from '../data/quests';
-import { G, stats, equipFx, skillsOf, expToNext, inventoryList, itemCount, removeItem, equip, saveGame, memberName, questState, flag, type Member } from '../state';
+import { G, stats, equipFx, skillsOf, expToNext, inventoryList, itemCount, removeItem, equip, memberName, questState, flag, type Member } from '../state';
 import { Menu, type MenuItem } from '../ui/menu';
 import { TOWNS, type WorldScene } from './world';
 import { L, LANG } from '../../engine/i18n';
@@ -38,7 +38,7 @@ export class MenuScene extends Scene {
 
   enter() {
     this.root = new Menu(
-      [L('아이템', 'Items'), L('기술', 'Skills'), L('장비', 'Equip'), L('상태', 'Status'), L('퀘스트', 'Quests'), L('기록', 'Save'), L('닫기', 'Close')].map((label) => ({ label })),
+      [L('아이템', 'Items'), L('기술', 'Skills'), L('장비', 'Equip'), L('상태', 'Status'), L('퀘스트', 'Quests'), L('닫기', 'Close')].map((label) => ({ label })),
       { x: 16, y: 16, w: 148, itemH: 30, size: 17, keepVisible: true },
     );
     this.loop();
@@ -48,7 +48,7 @@ export class MenuScene extends Scene {
     for (;;) {
       this.help = '';
       const c = await this.root.choose();
-      if (c === -1 || c === 6) break;
+      if (c === -1 || c === 5) break;
       if (c === 0) {
         await this.items();
         if (this.warp) break;
@@ -56,12 +56,6 @@ export class MenuScene extends Scene {
       else if (c === 2) await this.equipment();
       else if (c === 3) await this.status();
       else if (c === 4) await this.quests();
-      else if (c === 5) {
-        const ok = saveGame();
-        this.help = ok ? L('모험을 기록했습니다. 타이틀 화면의 「이어하기」로 불러올 수 있어요.', 'Your adventure has been saved. Load it with "Continue" on the title screen.') : L('이 환경에서는 기록할 수 없는 것 같습니다.', 'Saving doesn\'t seem to be possible here.');
-        if (ok) audio.sfx('item');
-        await this.pause(1400);
-      }
     }
     this.game.remove(this);
     this.done(this.warp);

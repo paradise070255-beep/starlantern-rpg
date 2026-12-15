@@ -2,7 +2,7 @@
 import type { WorldScene, Actor } from './scenes/world';
 import { audio } from '../engine/audio';
 import { wait, tween } from '../engine/tween';
-import { G, flag, setFlag, addItem, removeItem, itemCount, saveGame, fullRestore, questState, startQuest, finishQuest, kills } from './state';
+import { G, flag, setFlag, addItem, removeItem, itemCount, fullRestore, questState, startQuest, finishQuest, kills } from './state';
 import { MUSH_GOAL, mushProgress, sealCount } from './data/quests';
 import { MAPS, type ObjDef } from './data/maps';
 import { ITEMS } from './data/items';
@@ -20,16 +20,6 @@ const KAI = L('카이', 'Kai');
 const NOX = L('녹스', 'Nox');
 const UMBRA = L('움브라', 'Umbra');
 const LUNA = L('루나', 'Luna');
-
-async function offerSave(w: WorldScene) {
-  const r = await w.ask(L('모험 기록을 남길까요?', 'Save your adventure?'), [L('기록한다', 'Save'), L('그만둔다', 'Not now')], '', 1);
-  if (r === 0) {
-    if (saveGame()) {
-      audio.sfx('item');
-      await w.say(L('모험을 기록했습니다.', 'Your adventure has been saved.'));
-    } else await w.say(L('이 환경에서는 기록할 수 없는 것 같습니다...', 'Saving doesn\'t seem to be possible here...'));
-  }
-}
 
 async function cycle(w: WorldScene, key: string, name: string, lines: string[]) {
   const i = flag(key) % lines.length;
@@ -87,7 +77,6 @@ async function inn(w: WorldScene, town: 'village' | 'lake', name: string, perHea
   await w.fadeIn(500);
   await w.say(L('푹 쉬었다! HP와 MP가 모두 회복되었다.', 'You slept soundly! HP and MP fully restored.'));
   await w.say(morning, name);
-  await offerSave(w);
 }
 
 async function spring(w: WorldScene) {
@@ -98,7 +87,6 @@ async function spring(w: WorldScene) {
   await w.game.fadeTo(0.6, 200, [200, 240, 255]);
   await w.game.fadeTo(0, 400, [200, 240, 255]);
   await w.say(L('몸과 마음이 맑아졌다! HP와 MP가 모두 회복되었다.', 'Body and mind feel refreshed! HP and MP fully restored.'));
-  await offerSave(w);
 }
 
 /** 반짝이는 지점에서 물건 줍기 */
@@ -410,7 +398,7 @@ export const SCRIPTS: Record<string, Script> = {
     w.dialog.top = true;
     await w.say(L('(도움말) 마을 대장간에서 더 좋은 무기와 방어구를 살 수 있어요.\n산 장비는 메뉴의 「장비」에서 바꿔 낄 수 있습니다.', '(Tip) You can buy better weapons and armor at the village smithy.\nEquip what you buy from the menu under Equip.'));
     await w.say(L('(도움말) 보리 할머니의 잡화점에서 약초와 회복 물약을 넉넉히 사 두세요.\n전투 중에는 「아이템」으로 쓸 수 있습니다.', '(Tip) Stock up on herbs and potions at Granny Bori\'s General Store.\nUse them in battle with Items.'));
-    await w.say(L(`(도움말) ${menuKey} 버튼으로 메뉴를 엽니다. 아이템·기술·장비·상태를 확인하고,\n「퀘스트」에서 지금 목표를, 「기록」에서 저장을 할 수 있어요.`, `(Tip) Press ${menuKey} to open the menu: Items, Skills, Equip and Status.\nQuests shows your current goal, and Save saves your game.`));
+    await w.say(L(`(도움말) ${menuKey} 버튼으로 메뉴를 엽니다. 아이템·기술·장비·상태를 확인하고,\n「퀘스트」에서 지금 목표를 볼 수 있어요. 진행 상황은 자동으로 저장됩니다.`, `(Tip) Press ${menuKey} to open the menu: Items, Skills, Equip and Status.\nQuests shows your current goal. Your progress saves automatically.`));
     await w.say(L('(도움말) 튜토리얼은 여기까지! 이제부터는 화살표 없이 자유롭게 모험하세요.\n어디로 갈지 모르겠으면 메뉴의 「퀘스트」를 보세요.', '(Tip) That\'s the end of the tutorial! Explore freely from here.\nNot sure where to go? Check Quests in the menu.'));
     w.dialog.top = false;
     await w.chapterCard(L('제2장', 'Chapter 2'), L('수정 동굴의 광부', 'The Miner of Crystal Cave'));

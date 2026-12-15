@@ -18,7 +18,7 @@ Features:
 - 8 side quests, a bounty board and challenging boss fights
 - 4 chapters plus a finale
 - Original pixel art and chiptune music
-- Save anytime from the menu, at inns or at healing springs
+- Automatic saving: close the game and pick up right where you left off
 - Play in English or Korean
 
 ## Controls (조작)
@@ -48,4 +48,4 @@ Features:
 
 속삭이는 숲, 수정 동굴, 안개에 잠긴 호숫가 마을, 오래된 별의 신전을 여행해요. 견습 마법사 세라, 든든한 광부 브람, 현상금 사냥꾼 리나가 저마다의 기술과 이야기를 가지고 함께해요.
 
-특징: 턴제 전투(기술·속성·상태 이상·자동 전투), 동료 4명과 레벨업으로 배우는 기술 30여 개, 특수 효과가 있는 장비, 의뢰 8개와 현상금 게시판, 보스전, 4장 + 종장, 직접 그린 도트와 칩튠 음악, 메뉴·여관·샘에서 저장, 영어/한국어 지원.
+특징: 턴제 전투(기술·속성·상태 이상·자동 전투), 동료 4명과 레벨업으로 배우는 기술 30여 개, 특수 효과가 있는 장비, 의뢰 8개와 현상금 게시판, 보스전, 4장 + 종장, 직접 그린 도트와 칩튠 음악, 자동 저장(끈 자리에서 이어하기), 영어/한국어 지원.
